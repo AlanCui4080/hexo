@@ -7,6 +7,7 @@ date: 2026-07-16 20:23:43
 ---
 Some useful or insightful data and quick reference tables about amateur radio like:
 - The distance of one hop propagation from layer F2
+- The farfield graphs of different antennas
 <!-- more -->
 
 ### The distance of one hop propagation from layer F2
@@ -53,7 +54,7 @@ Ground: Real, dielec. 10, 5mS/m, R100m, 4 radial wires
 #### 3/2 lambda
 ![alt text](https://asset.alancui.cc/mmana/20260907_053558.png)
 
-## Halfwave Positive V at different height
+## Halfwave Positive Vee-dipole at different height
 Ground: Real, dielec. 10, 1mS/m, R100m, 4 radial wires
 #### 1/8 lambda
 ![alt text](https://asset.alancui.cc/mmana/20260907_043253.png)
