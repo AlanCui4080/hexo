@@ -11,6 +11,9 @@ We have handle the fundamentals to JavaCard in last two articles, and completely
 
 <!-- more -->
 
+### Nov 2026 Update
+#### OPENSSL 4 had dropped the support of Engine API, use Provider API instead. See the end of this article for futher information.
+
 ### IsoApplet and OpenSSL
 
 The IsoApplet is the one of few PKCS#15 applets supported by OpenSC, which provides us a standard PKCS#11 interface to use cryptograhpgy functions to the keys on card which is generated on card and not extractable. 
@@ -34,6 +37,7 @@ pkcs15-init --create-pkcs15
 
 We have to also modify the configuration file of openssl to let it recongize the pkcs#11 engine:
 Note: the libp11 is not provided with OpenSC installation, you have to manually download and install it.
+
 ```conf
 [openssl_init]
 ...
@@ -50,6 +54,7 @@ dynamic_path = "C:\\Program Files\\OpenSSL\\lib\\engines-3\\pkcs11.dll"
 MODULE_PATH = "C:\\Program Files\\OpenSC Project\\OpenSC\\pkcs11\\opensc-pkcs11.dll"
 ```
 
+```
 As a quick confirmation,``openssl engine -t`` should report that pkcs#11 engine is available:
 ```
 (rdrand) Intel RDRAND engine
@@ -124,7 +129,9 @@ CertSubject:
     O=Internet Widgits Pty Ltd
     S=Some-State
     C=AU
-  Name Hash(sha1): d398f76c7ba0bbf79b1cac0620cdf4b42e505195
+  Name Hash(sha1): d398f76c7ba0bbf79b1cac0620cdf4b42e5## Building the PKI
+
+### 05195
   Name Hash(md5): 4a963519b4950845a8d76668d4d7dd29
 Issuing CA CertIssuer:
     OU=Root Authority
@@ -214,3 +221,57 @@ O=Alan PIV JavaCard
 	OU= Card Local Authority
 		RootCert = /CN=Alan PIV JavaCard Card Local Authority/O=Alan PIV JavaCard/OU=Card Local Authority/ # ON PIV 9E
 ```
+
+## FOR OPENSSL 4
+
+``` conf
+openssl_conf = openssl_init
+
+[openssl_init]
+providers = provider_sect
+
+[provider_sect]
+default = default_sect
+pkcs11  = pkcs11_sect
+
+[default_sect]
+activate = 1
+
+[pkcs11_sect]
+module = /usr/lib/x86_64-linux-gnu/ossl-modules/pkcs11.so
+pkcs11-module-path = /usr/lib/x86_64-linux-gnu/opensc-pkcs11.so
+pkcs11-module-load-behavior = early
+activate = 1
+```
+
+Select the configuration file and ask OpenSSL to report its providers:
+```
+export OPENSSL_CONF="$PWD/pkcs11-provider.cnf"
+openssl list -providers -verbose
+```
+
+Both `default` and `pkcs11` should be listed as `active`. The old `openssl engine -t` command no longer exists in OpenSSL 4.
+```
+Providers:
+  default
+    name: OpenSSL Default Provider
+    version: 4.1.0
+    status: active
+    build info: 4.1.0
+    gettable provider parameters:
+      name: pointer to a UTF8 encoded string (arbitrary size)
+      version: pointer to a UTF8 encoded string (arbitrary size)
+      buildinfo: pointer to a UTF8 encoded string (arbitrary size)
+      status: integer (arbitrary size)
+  pkcs11
+    name: PKCS#11 Provider
+    version: 1.3.0
+    status: active
+    build info: Built with OpenSSL version 4.1.0
+    gettable provider parameters:
+      name: pointer to a UTF8 encoded string (arbitrary size)
+      version: pointer to a UTF8 encoded string (arbitrary size)
+      buildinfo: pointer to a UTF8 encoded string (arbitrary size)
+      status: integer (arbitrary size)
+```
+So now you can remove all ``-engine pkcs11 -CAkeyform ENGINE`` from the command line, use the PKCS11 URI directly.
